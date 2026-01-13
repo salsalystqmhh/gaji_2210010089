@@ -4,8 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Jabatan;
-use DataTables;
-use Session;
+use Alert;
 
 class JabatanController extends Controller
 {
@@ -14,26 +13,8 @@ class JabatanController extends Controller
      */
     public function index()
     {
-        view('masterdata.jabatan.index');
-
-    }
-
-    public function getJabatan(Request $request)
-    {
-        if ($request->ajax()) {
-            $jabatan = Jabatan::all();
-            return DataTables::of($jabatan)
-                ->editColumn('aksi', function ($jabatan) {
-                    return view('partials._action', [
-                        'model' => $jabatan,
-                        'form_url' => route('jabatan.destroy', $jabatan->id),
-                        'edit_url' => route('jabatan.edit', $jabatan->id),
-                    ]);
-                })
-                ->addIndexColumn()
-                ->rawColumns(['aksi'])
-                ->make(true);
-        }
+        $jabatan = Jabatan::all();
+        return view('jabatan.index', compact('jabatan'));
     }
 
     /**
@@ -41,7 +22,7 @@ class JabatanController extends Controller
      */
     public function create()
     {
-        //
+        return view('jabatan.tambah');
     }
 
     /**
@@ -49,7 +30,24 @@ class JabatanController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        // memvalidasi inputan
+        $this->validate($request, [
+            'nama_jabatan'      => 'required',
+            'gapok_jabatan'     => 'required|numeric',
+            'tunjangan_jabatan' => 'required|numeric',
+            'uang_makan_perhari' => 'required|numeric'
+        ]);
+
+        // insert data ke database
+        Jabatan::create([
+            'nama_jabatan'      => $request->nama_jabatan,
+            'gapok_jabatan'     => $request->gapok_jabatan,
+            'tunjangan_jabatan' => $request->tunjangan_jabatan,
+            'uang_makan_perhari' => $request->uang_makan_perhari,
+        ]);
+
+        Alert::success('Sukses', 'Berhasil Menambahkan Jabatan Baru');
+        return redirect()->route('jabatan.index');
     }
 
     /**
@@ -63,24 +61,43 @@ class JabatanController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(string $id)
+    public function edit(Jabatan $jabatan)
     {
-        //
+        return view('jabatan.edit', compact('jabatan'));
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(Request $request, Jabatan $jabatan)
     {
-        //
+        // memvalidasi inputan
+        $this->validate($request, [
+            'nama_jabatan'      => 'required',
+            'gapok_jabatan'     => 'required|numeric',
+            'tunjangan_jabatan' => 'required|numeric',
+            'uang_makan_perhari' => 'required|numeric'
+        ]);
+
+        // update data ke database
+        $jabatan->update([
+            'nama_jabatan'      => $request->nama_jabatan,
+            'gapok_jabatan'     => $request->gapok_jabatan,
+            'tunjangan_jabatan' => $request->tunjangan_jabatan,
+            'uang_makan_perhari' => $request->uang_makan_perhari,
+        ]);
+
+        Alert::success('Sukses', 'Berhasil Mengupdate Jabatan');
+        return redirect()->route('jabatan.index');
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(Jabatan $jabatan)
     {
-        //
+        $jabatan->delete();
+        Alert::success('Sukses', 'Berhasil Menghapus Jabatan');
+        return redirect()->route('jabatan.index');
     }
 }
