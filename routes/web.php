@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\JabatanController;
 
 /*
 |--------------------------------------------------------------------------
@@ -27,5 +28,7 @@ Auth::routes();
 
 Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
 Route::group(['prefix' => 'admin','middleware' => ['auth']], function(){
-Route::resource('pengguna', UserController::class);
+    Route::resource('pengguna', UserController::class);
+    Route::match(['get', 'post'], 'jabatan-data', [JabatanController::class, 'getJabatan'])->name('jabatan.data');
+    Route::resource('jabatan', JabatanController::class);
 });
