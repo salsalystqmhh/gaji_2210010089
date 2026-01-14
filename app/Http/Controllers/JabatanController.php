@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Jabatan;
 use Alert;
+use PDF;
 
 class JabatanController extends Controller
 {
@@ -99,5 +100,34 @@ class JabatanController extends Controller
         $jabatan->delete();
         Alert::success('Sukses', 'Berhasil Menghapus Jabatan');
         return redirect()->route('jabatan.index');
+    }
+
+    public function printPdf()
+    {
+        $jabatan = Jabatan::all();
+
+        $pdf = PDF::loadView('jabatan._pdf', compact('jabatan'));
+        $pdf->setPaper('A4', 'landscape');
+        return $pdf->stream('Data Gaji.pdf', array("Attachment" => false));
+    }
+
+    public function grafikJabatan()
+    {
+        return view('jabatan.chart');
+    }
+
+    public function getGrafik()
+    {
+        $jabatan = Jabatan::select('nama_jabatan', 'gapok_jabatan')->get();
+        return response()->json([
+            'data' => $jabatan
+        ]);
+    }
+
+    public function exportExcel()
+    {
+        $jabatan = Jabatan::all();
+
+        return view('jabatan._excel', compact('jabatan'));
     }
 }
